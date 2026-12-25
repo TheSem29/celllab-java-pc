@@ -146,6 +146,10 @@ public class Resources {
                 char n = s.charAt(++i);
                 if (n == 'n') sb.append('\n');
                 else if (n == 't') sb.append('\t');
+                else if (n == 'u' && i + 4 < s.length()) {
+                    try { sb.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16)); i += 4; }
+                    catch (Exception ex) { sb.append(n); }
+                }
                 else sb.append(n);
             } else sb.append(c);
         }

@@ -757,7 +757,7 @@ public class CellLabPC {
 
     private String nextChallengeLabel() {
         int iC = PcBridge.nextMilestoneUnwon(ctx);
-        if (iC == -1) return "All challenges completed!";
+        if (iC == -1) return tr("Все испытания пройдены!", "All challenges completed!");
         List<PcBridge.LevelInfo> lv = PcBridge.levels(ctx);
         return "Challenge " + PcBridge.challengeNumber(iC, ctx) + ": " + lv.get(iC).title;
     }
@@ -782,7 +782,7 @@ public class CellLabPC {
         ImGui.setNextItemWidth(260);
         ImGui.inputText("##lvsearch", levelSearch);
         ImGui.sameLine();
-        onlyUnlockedLevels = ImGui.checkbox(tr("Только доступные", "Only unlocked"), onlyUnlockedLevels);
+        if (ImGui.checkbox(tr("Только доступные", "Only unlocked"), onlyUnlockedLevels)) onlyUnlockedLevels = !onlyUnlockedLevels;
         UI.txt(nextChallengeLabel());
         ImGui.separator();
 
@@ -1113,8 +1113,8 @@ public class CellLabPC {
             int[] mf = {newPlateMaxFood};
             ImGui.setNextItemWidth(360);
             if (ImGui.sliderInt("Max food", mf, 100, 12000, "%d")) newPlateMaxFood = mf[0];
-            newPlateLight = ImGui.checkbox("Light (for Photocytes)", newPlateLight);
-            newPlateAging = ImGui.checkbox("Aging", newPlateAging);
+            if (ImGui.checkbox(tr("Свет (для фотоцитов)", "Light (for Photocytes)"), newPlateLight)) newPlateLight = !newPlateLight;
+            if (ImGui.checkbox(tr("Старение клеток", "Cell aging"), newPlateAging)) newPlateAging = !newPlateAging;
             ImGui.separator();
             if (ImGui.button("Create & Start", 200, 40)) {
                 startNewSandbox(newPlateDiameter, newPlateMaxCells, newPlateMaxFood, newPlateLight, newPlateAging);
@@ -1257,7 +1257,7 @@ public class CellLabPC {
         ImBoolean open = new ImBoolean(showLoadGenome);
         if (ImGui.begin("Load genome (.genome)", open)) {
             List<String> names = GenomeIO.listSaved(ctx, ".genome");
-            if (names.isEmpty()) UI.txt("No saved genomes yet.");
+            if (names.isEmpty()) UI.txt(tr("Пока нет сохранённых геномов.", "No saved genomes yet."));
             for (String n : names) {
                 if (ImGui.selectable(n + "##gls" + n, false, 0)) {
                     try {
@@ -1271,13 +1271,13 @@ public class CellLabPC {
                 }
             }
             ImGui.separator();
-            if (ImGui.button("Reset default genome")) {
+            if (ImGui.button(tr("Сбросить к геному по умолчанию", "Reset default genome"))) {
                 genome = GenomeFactory.defaultGenome(poolTypes.length > 0 ? poolTypes : h.values());
                 editor.setGenes(genome);
                 showLoadGenome = false;
             }
             ImGui.sameLine();
-            if (ImGui.button("Close")) showLoadGenome = false;
+            if (ImGui.button(tr("Закрыть", "Close"))) showLoadGenome = false;
         }
         showLoadGenome = open.get();
         ImGui.end();
@@ -1413,11 +1413,10 @@ public class CellLabPC {
             }
 
             ImGui.separatorText(tr("Звук", "Audio"));
-            boolean sOn = ImGui.checkbox(tr("Звуковые эффекты", "Sound effects"), soundEnabled);
-            if (sOn != soundEnabled) { soundEnabled = sOn; sound.setSoundEnabled(sOn); android.preference.PreferenceManager.getDefaultSharedPreferences(ctx).edit().putBoolean("sound_enabled", sOn).apply(); }
+            if (ImGui.checkbox(tr("Звуковые эффекты", "Sound effects"), soundEnabled)) { boolean sOn = !soundEnabled; soundEnabled = sOn; sound.setSoundEnabled(sOn); android.preference.PreferenceManager.getDefaultSharedPreferences(ctx).edit().putBoolean("sound_enabled", sOn).apply(); }
             ImGui.sameLine();
-            boolean mOn = ImGui.checkbox(tr("Музыка", "Music"), musicEnabled);
-            if (mOn != musicEnabled) {
+            if (ImGui.checkbox(tr("Музыка", "Music"), musicEnabled)) {
+                boolean mOn = !musicEnabled;
                 musicEnabled = mOn; sound.setMusicEnabled(mOn); android.preference.PreferenceManager.getDefaultSharedPreferences(ctx).edit().putBoolean("music_enabled", mOn).apply();
                 sound.playMusic(inGame ? (levelIdx >= 0 ? "challenge_song" : "experiment_song") : "menu");
             }

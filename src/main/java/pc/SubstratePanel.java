@@ -120,11 +120,10 @@ public class SubstratePanel {
                 R.string.substrate_aging, R.string.mobile_food};
         for (int i = 0; i < bflags.length; i++) {
             boolean cur = PcBridge.envBool(edit, bflags[i]);
-            boolean nv = ImGui.checkbox(ctx.getString(bres[i]) + "##envb" + i, cur);
-            if (nv != cur) { PcBridge.envBool(edit, bflags[i], nv); changed = true; }
+            if (ImGui.checkbox(ctx.getString(bres[i]) + "##envb" + i, cur)) { PcBridge.envBool(edit, bflags[i], !cur); changed = true; }
         }
 
-        ImGui.separatorText("Gene pool (substrate)");
+        ImGui.separatorText("ru".equals(android.preference.PreferenceManager.getDefaultSharedPreferences(ctx).getString("ui_language", "ru")) ? "Генный пул среды" : "Gene pool (substrate)");
         boolean[] t = PcBridge.pool(edit);
         String[] names = ctx.getResources().getStringArray(R.array.cell_type_names);
         int checkedCount = 0;
@@ -136,8 +135,8 @@ public class SubstratePanel {
                 // still display if already in substrate pool, but mark disabled visually
             }
             boolean cur = t[i];
-            boolean nv = ImGui.checkbox(names[i] + "##pool" + i, cur);
-            if (nv != cur) {
+            if (ImGui.checkbox(names[i] + "##pool" + i, cur)) {
+                boolean nv = !cur;
                 if (!nv && checkedCount <= 1) {
                     // Cannot uncheck last allowed cell type (exact o.java behavior)
                     continue;

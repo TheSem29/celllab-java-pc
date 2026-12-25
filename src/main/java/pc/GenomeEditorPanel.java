@@ -178,14 +178,15 @@ public class GenomeEditorPanel {
             slider("stiff", ctx.getString(R.string.genome_editor_adhesin_stiffnes) + " " + String.format("%.1f", g.h),
                     g.h / 35f, 0f, 1f, v -> { g.h = (float) (35.0 * v); });
 
-            int[] ci = {g.i};
-            UI.txt(ctx.getString(R.string.genome_editor_child_1) + " M" + (g.i + 1));
+            String[] modeItems = modeLabels40();
+            ImInt ci1 = new ImInt(Math.max(0, Math.min(39, g.i)));
+            UI.txt(ctx.getString(R.string.genome_editor_child_1));
             ImGui.setNextItemWidth(-1);
-            if (ImGui.sliderInt("##c1mode", ci, 0, 39, "M%d")) { g.i = ci[0]; markDirty(); onGenomeEdited.run(); }
-            ci[0] = g.j;
-            UI.txt(ctx.getString(R.string.genome_editor_child_2) + " M" + (g.j + 1));
+            if (ImGui.combo("##c1combo", ci1, modeItems)) { g.i = ci1.get(); markDirty(); onGenomeEdited.run(); }
+            ImInt ci2 = new ImInt(Math.max(0, Math.min(39, g.j)));
+            UI.txt(ctx.getString(R.string.genome_editor_child_2));
             ImGui.setNextItemWidth(-1);
-            if (ImGui.sliderInt("##c2mode", ci, 0, 39, "M%d")) { g.j = ci[0]; markDirty(); onGenomeEdited.run(); }
+            if (ImGui.combo("##c2combo", ci2, modeItems)) { g.j = ci2.get(); markDirty(); onGenomeEdited.run(); }
 
             // Checkboxes
             checkFlag(g, 0, ctx.getString(R.string.genome_editor_make_adhesin));
@@ -196,20 +197,19 @@ public class GenomeEditorPanel {
             checkFlag(g, 5, ctx.getString(R.string.genome_editor_mirror) + " " + ctx.getString(R.string.genome_editor_child_1));
             checkFlag(g, 6, ctx.getString(R.string.genome_editor_mirror) + " " + ctx.getString(R.string.genome_editor_child_2));
 
-            boolean ns = ImGui.checkbox(ctx.getString(R.string.genome_editor_snap_angles) + "##snap", snapAngles);
-            if (ns != snapAngles) { snapAngles = ns; if (ns) { GenomeFactory.snap(g); markDirty(); } }
+            if (ImGui.checkbox(ctx.getString(R.string.genome_editor_snap_angles) + "##snap", snapAngles)) { snapAngles = !snapAngles; if (snapAngles) { GenomeFactory.snap(g); markDirty(); } }
 
             ImGui.separatorText(ctx.getString(R.string.cell_info_type) + " " + cellNames[g.s.ordinal()]);
             drawTypeSpecific(g, levelIdx);
 
-            if (ImGui.collapsingHeader("All programmable parameters (t[0..10])", 0)) {
+            if (ImGui.collapsingHeader(tr("Все программируемые параметры", "All programmable parameters"), 0)) {
                 String pref = ctx.getString(R.string.signal_substance_prefix);
                 String[] sOpts = {pref + "1", pref + "2", pref + "3", pref + "4"};
                 for (int ti2 = 0; ti2 < 11; ti2++) drawProgCompact(g, ti2, "t[" + ti2 + "]", sOpts);
             }
-            if (ImGui.collapsingHeader("Advanced fixed values (u[], v[])", 0)) {
+            if (ImGui.collapsingHeader(tr("Дополнительные параметры", "Advanced parameters"), 0)) {
                 int[] u9 = {g.u[9]};
-                UI.txt("Max adhesin connections");
+                UI.txt(tr("Макс. число адгезин-связей: ", "Max adhesin connections: ") + g.u[9]);
                 ImGui.setNextItemWidth(-1);
                 if (ImGui.sliderInt("##u9", u9, 1, 20)) { g.u[9] = u9[0]; markDirty(); }
                 int[] telIdx = {telomereIndex(g.u[10])};
@@ -220,19 +220,14 @@ public class GenomeEditorPanel {
                         (g.v[5] - Gene.z[5]) / (Gene.A[5] - Gene.z[5]), 0f, 1f, v -> { g.v[5] = Gene.z[5] + (Gene.A[5] - Gene.z[5]) * (float) v; });
                 slider("v6", cleanLbl(ctx.getString(R.string.gene_editor_cytoskeleton)) + ": " + String.format("%.2f", g.v[6]),
                         (g.v[6] - Gene.z[6]) / (Gene.A[6] - Gene.z[6]), 0f, 1f, v -> { g.v[6] = Gene.z[6] + (Gene.A[6] - Gene.z[6]) * (float) v; });
-                for (int ui = 0; ui < 11; ui++) {
-                    int[] uv = {g.u[ui]};
-                    if (ui != 5 && ui != 6 && ui != 7 && ui != 8 && ui != 9 && ui != 10) {
-                        if (ImGui.sliderInt("u[" + ui + "]" + "##uarr" + ui, uv, 0, 39)) { g.u[ui] = uv[0]; markDirty(); }
-                    }
-                }
+
             }
         }
         ImGui.endChild();
 
         ImGui.sameLine();
         if (ImGui.beginChild("ge_right", 0, -1, true)) {
-            UI.txt(ctx.getString(R.string.drag_time_1) + String.format("%.1f", previewHours) + ctx.getString(R.string.drag_time_2));
+            UI.txt(ctx.getString(R.string.drag_time_1) + String.format(java.util.Locale.US, "%.1f", previewHours) + ctx.getString(R.string.drag_time_2));
             float[] ph = {(float) previewHours};
             ImGui.setNextItemWidth(-1);
             if (ImGui.sliderFloat("##prevtime", ph, 0f, 150f, "%.1f h")) {
@@ -252,15 +247,19 @@ public class GenomeEditorPanel {
             renderPreview(pw, phPx, screenW, screenH);
             ImGui.image(texId, (float) pw, (float) phPx, 0f, 1f, 1f, 0f);
 
-            UI.wrap(tr("Превью клеточного типа. Выделен: M", "Cell type preview. Highlight: M") + (modeIdx + 1) + tr(", время: ", ", hours: ") + String.format("%.1f", previewHours));
+            UI.wrap(tr("Превью клеточного типа. Выделен: M", "Cell type preview. Highlight: M") + (modeIdx + 1) + tr(", время: ", ", hours: ") + String.format(java.util.Locale.US, "%.1f", previewHours));
         }
         ImGui.endChild();
     }
 
     private void checkFlag(Gene g, int idx, String label) {
         boolean cur = PcBridge.geneFlag(g, idx);
-        boolean nv = ImGui.checkbox(label + "##gf" + idx, cur);
-        if (nv != cur) { PcBridge.setGeneFlag(g, idx, nv); markDirty(); }
+        if (ImGui.checkbox(label + "##gf" + idx, cur)) { PcBridge.setGeneFlag(g, idx, !cur); markDirty(); }
+    }
+    private static String[] modeLabels40() {
+        String[] m = new String[40];
+        for (int i = 0; i < 40; i++) m[i] = "M" + (i + 1);
+        return m;
     }
 
     private interface FVal { void set(double v); }
@@ -336,13 +335,15 @@ public class GenomeEditorPanel {
         } else if (t == h.STEMOCYTE) {
             prog(g, 5, ctx.getString(R.string.stem_signal1), sOpts);
             prog(g, 6, ctx.getString(R.string.stem_signal2), sOpts);
-            int[] m1 = {g.u[0]}, m2 = {g.u[1]};
-            UI.txt("Mode 1 / Mode 2");
-            ImGui.setNextItemWidth(140);
-            if (ImGui.sliderInt("##s1u0", m1, 0, 39, "M%d")) { g.u[0] = m1[0]; markDirty(); }
-            ImGui.sameLine();
-            ImGui.setNextItemWidth(140);
-            if (ImGui.sliderInt("##s2u1", m2, 0, 39, "M%d")) { g.u[1] = m2[0]; markDirty(); }
+            String[] mOpts = modeLabels40();
+            ImInt m1 = new ImInt(Math.max(0, Math.min(39, g.u[0])));
+            ImInt m2 = new ImInt(Math.max(0, Math.min(39, g.u[1])));
+            UI.txt(tr("Режим 1 стволовой клетки", "Stem mode 1"));
+            ImGui.setNextItemWidth(-1);
+            if (ImGui.combo("##s1u0", m1, mOpts)) { g.u[0] = m1.get(); markDirty(); }
+            UI.txt(tr("Режим 2 стволовой клетки", "Stem mode 2"));
+            ImGui.setNextItemWidth(-1);
+            if (ImGui.combo("##s2u1", m2, mOpts)) { g.u[1] = m2.get(); markDirty(); }
         } else if (t == h.VIROCYTE) {
             ImInt sel = new ImInt(Math.max(0, Math.min(39, g.u[0])));
             UI.txt(ctx.getString(R.string.genome_editor_virus_copy_from));

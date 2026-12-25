@@ -199,7 +199,7 @@ N.B. Образец содержит живые организмы и долже
     <string name="genome_editor_cell_type">Тип клетки:</string>
     <string name="genome_editor_child_1">Потомок 1:</string>
     <string name="genome_editor_child_1_angle">Угол первого потомка:</string>
-    <string name="genome_editor_child_2">Потомок 1:</string>
+    <string name="genome_editor_child_2">Потомок 2:</string>
     <string name="genome_editor_child_2_angle">Угол второго потомка:</string>
     <string name="genome_editor_density">Плотность</string>
     <string name="genome_editor_edit_mode">Ред. режим:</string>
